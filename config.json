@@ -1,0 +1,45 @@
+{
+  "routes": [
+    {
+      "path": "/users/{user_id}",
+      "method": "GET",
+      "rules": [
+        {
+          "match": { "query": { "fail": "true" } },
+          "response": { "status": 500, "body": { "error": "internal error" } }
+        },
+        {
+          "match": { "headers": { "x-api-key": "" } },
+          "response": { "status": 401, "body": { "error": "missing api key" } }
+        },
+        {
+          "match": {},
+          "response": { "status": 200, "body": { "id": 1, "name": "Mock User" } }
+        }
+      ]
+    },
+    {
+      "path": "/orders",
+      "method": "POST",
+      "rules": [
+        {
+          "match": { "body_contains": { "amount": -1 } },
+          "response": { "status": 400, "body": { "error": "invalid amount" } }
+        },
+        {
+          "match": {},
+          "response": { "status": 201, "body": { "order_id": "mock-123", "status": "created" } }
+        }
+      ]
+    },
+    {
+      "path": "/flaky-service",
+      "method": "GET",
+      "sequence": [
+        { "status": 500, "body": { "error": "service unavailable" } },
+        { "status": 500, "body": { "error": "service unavailable" } },
+        { "status": 200, "body": { "status": "ok" }, "delay_ms": 200 }
+      ]
+    }
+  ]
+}
